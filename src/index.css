@@ -1,0 +1,346 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0D0F14;
+    color: #f3f4f6;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: #0D0F14;
+    background-image:
+      radial-gradient(ellipse 75% 42% at 50% -12%, rgba(255, 255, 255, 0.045), transparent 62%),
+      radial-gradient(ellipse 50% 34% at 18% -6%, rgba(14, 165, 233, 0.055), transparent 60%),
+      radial-gradient(ellipse 46% 32% at 84% -4%, rgba(249, 115, 22, 0.04), transparent 58%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.82) sepia(0.06) saturate(0.8) hue-rotate(190deg);
+    cursor: pointer;
+    opacity: 0.82;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision hairline surface container (restraint over heavy shadows) */
+.surface-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.surface-card-lift:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.72);
+}
+
+/* Liquid glass segmented control container & sliding specular pill */
+.glass-segmented {
+  background: rgba(13, 15, 20, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.glass-pill-indicator {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.36), rgba(14, 165, 233, 0.24));
+  border: 1px solid rgba(45, 212, 191, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 4px 12px -4px rgba(0, 0, 0, 0.55);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active Input Focus Glow: cognitive indigo halo + subtle elevation */
+.input-focus-glow {
+  transition: border-color 180ms ease, box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+
+.input-focus-glow:focus {
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+  outline: none;
+}
+
+.input-focus-glow-error:focus {
+  border-color: #FB7185;
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.2);
+  outline: none;
+}
+
+/* Staggered fade-and-rise view entrance */
+@keyframes fadeRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-rise {
+  animation: fadeRiseIn 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Smooth chart cross-fade / morph when toggling view or scope */
+@keyframes chartMorphIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-chart-morph {
+  animation: chartMorphIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Quick-duration preset spring bounce & minutes input confirm pulse */
+@keyframes presetBounce {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(0.94);
+  }
+  75% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-preset-bounce {
+  animation: presetBounce 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes minutesInputPulse {
+  0% {
+    border-color: rgba(249, 115, 22, 0.85);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+  }
+  100% {
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+  }
+}
+
+.animate-minutes-pulse {
+  animation: minutesInputPulse 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Expressive Confidence Star animations */
+@keyframes starPopHigh {
+  0% {
+    transform: scale(0.9) translateY(1px);
+  }
+  50% {
+    transform: scale(1.18) translateY(-2px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-star-pop {
+  animation: starPopHigh 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes starTiltLow {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(-12deg) scale(0.96);
+  }
+  70% {
+    transform: rotate(6deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.animate-star-tilt {
+  animation: starTiltLow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes starSettleMid {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-star-mid {
+  animation: starSettleMid 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Confidence helper text vertical slide-fade */
+@keyframes labelSlideFade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-label-slide {
+  animation: labelSlideFade 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Validation horizontal shake (300ms) + smooth error fade-in */
+@keyframes validationShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3.5px);
+  }
+  80% {
+    transform: translateX(2.5px);
+  }
+}
+
+.animate-validation-shake {
+  animation: validationShake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes errorFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-error-fade {
+  animation: errorFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Save button 180ms confirmation pulse & ripple */
+@keyframes saveButtonPulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-save-pulse {
+  animation: saveButtonPulse 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes buttonRippleExpand {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-btn-ripple {
+  animation: buttonRippleExpand 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Newly landed / edited row emerald + indigo border shimmer (1.2s) */
+@keyframes rowLandingShimmer {
+  0% {
+    opacity: 0.3;
+    transform: translateY(-6px) scale(0.992);
+    background-color: rgba(16, 185, 129, 0.16);
+    box-shadow:
+      inset 0 0 0 1px rgba(16, 185, 129, 0.65),
+      0 0 18px -4px rgba(99, 102, 241, 0.4);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    background-color: rgba(99, 102, 241, 0.14);
+    box-shadow:
+      inset 0 0 0 1px rgba(99, 102, 241, 0.55),
+      0 0 14px -4px rgba(16, 185, 129, 0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    background-color: transparent;
+    box-shadow:
+      inset 0 0 0 1px transparent,
+      0 0 0 0 transparent;
+  }
+}
+
+.animate-row-landing {
+  animation: rowLandingShimmer 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "StudySprint — Smart Study Planner",
+  "description": "A modern, offline-first smart study planner with session logging, weekly goal tracking, dynamic inactivity and target alerts, visual analytics, Pomodoro focus timer, and diagnostic worksheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
