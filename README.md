@@ -43,3 +43,4 @@ A local-first study tracking and spaced-repetition analytics web application bui
    ```bash
    git clone [https://github.com/kautsagarwal/studysprint-planner.git](https://github.com/kautsagarwal/studysprint-planner.git)
    cd studysprint-planner
+   
