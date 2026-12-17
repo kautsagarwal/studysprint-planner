@@ -13,7 +13,7 @@ interface Particle {
   vy: number;
   radius: number;
   phase: number;
-  tint: 'indigo' | 'cyan';
+  tint: 'walnut' | 'olive';
 }
 
 /**
@@ -66,7 +66,7 @@ export function ConstellationCanvas({
             vy: (Math.random() - 0.5) * 0.34,
             radius: 1.2 + Math.random() * 1.45,
             phase: Math.random() * Math.PI * 2,
-            tint: i % 3 === 0 ? 'cyan' : 'indigo',
+            tint: i % 3 === 0 ? 'olive' : 'walnut',
           });
         }
       }
@@ -112,12 +112,12 @@ export function ConstellationCanvas({
           const dy = p.y - q.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.24;
+            const alpha = (1 - dist / maxDist) * 0.22;
             ctx.beginPath();
             ctx.strokeStyle =
-              p.tint === 'cyan' || q.tint === 'cyan'
-                ? `rgba(6, 182, 212, ${alpha.toFixed(3)})`
-                : `rgba(99, 102, 241, ${alpha.toFixed(3)})`;
+              p.tint === 'olive' || q.tint === 'olive'
+                ? `rgba(94, 111, 82, ${alpha.toFixed(3)})`
+                : `rgba(140, 98, 57, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.85;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
@@ -131,9 +131,9 @@ export function ConstellationCanvas({
           const pdy = p.y - pointer.y;
           const pdist = Math.hypot(pdx, pdy);
           if (pdist < 155) {
-            const alpha = (1 - pdist / 155) * 0.34;
+            const alpha = (1 - pdist / 155) * 0.3;
             ctx.beginPath();
-            ctx.strokeStyle = `rgba(6, 182, 212, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(140, 98, 57, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 0.95;
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(pointer.x, pointer.y);
@@ -144,12 +144,12 @@ export function ConstellationCanvas({
 
       for (const p of particles) {
         const twinkle = prefersReducedMotion ? 1 : 0.72 + 0.28 * Math.sin(tick * 2 + p.phase);
-        const alpha = (p.tint === 'cyan' ? 0.65 : 0.68) * twinkle;
+        const alpha = (p.tint === 'olive' ? 0.42 : 0.45) * twinkle;
         ctx.beginPath();
         ctx.fillStyle =
-          p.tint === 'cyan'
-            ? `rgba(34, 211, 238, ${alpha.toFixed(3)})`
-            : `rgba(129, 140, 248, ${alpha.toFixed(3)})`;
+          p.tint === 'olive'
+            ? `rgba(94, 111, 82, ${alpha.toFixed(3)})`
+            : `rgba(140, 98, 57, ${alpha.toFixed(3)})`;
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
       }

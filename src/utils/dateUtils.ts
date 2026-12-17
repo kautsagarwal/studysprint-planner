@@ -118,6 +118,7 @@ export function formatRelativeDayTag(dateStr: string, todayStr: string = getToda
  * Formats minutes as "1h 15m" or "45m".
  */
 export function formatMinutesCompact(minutes: number): string {
+  if (!Number.isFinite(minutes)) return '0m';
   const rounded = Math.max(0, Math.round(minutes));
   const hrs = Math.floor(rounded / 60);
   const mins = rounded % 60;
@@ -130,6 +131,7 @@ export function formatMinutesCompact(minutes: number): string {
  * Formats hours cleanly to at most 1 decimal place (e.g., 7 -> "7", 5.75 -> "5.8").
  */
 export function formatHoursNumber(hours: number): string {
-  const rounded = Math.round(hours * 10) / 10;
+  if (!Number.isFinite(hours)) return '0';
+  const rounded = Math.round(Math.max(0, hours) * 10) / 10;
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }

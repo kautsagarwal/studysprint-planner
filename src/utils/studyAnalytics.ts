@@ -30,6 +30,27 @@ const ALLOWED_SUBJECT_CHARS_REGEX = /^[a-zA-Z0-9\s\-&+.]+$/;
 const HAS_LETTER_REGEX = /[a-zA-Z]/;
 
 /**
+ * Validates subject strings consistently across Planner entries and Digital Notes tags.
+ */
+export function validateSubjectName(subject: string): string | undefined {
+  const trimmedSubject = subject.trim();
+  if (!trimmedSubject) {
+    return 'Please select or enter a subject.';
+  }
+  if (trimmedSubject.length > 50) {
+    return 'Subject name must be 50 characters or fewer.';
+  }
+  if (
+    trimmedSubject.length < 2 ||
+    !HAS_LETTER_REGEX.test(trimmedSubject) ||
+    !ALLOWED_SUBJECT_CHARS_REGEX.test(trimmedSubject)
+  ) {
+    return 'Enter a valid subject name (letters required).';
+  }
+  return undefined;
+}
+
+/**
  * F1 — Strict Validation for Study Log Entries
  * Rejects blank/empty fields, invalid subject names, zero/negative/non-numeric minutes,
  * single sessions > 720m, daily totals > 1440m, impossible or future dates,
@@ -60,16 +81,9 @@ export function validateStudyEntry(
 
   // 2. Subject validation: trimmed, >= 2 chars, at least one letter, allowed characters only
   const trimmedSubject = draft.subject.trim();
-  if (!trimmedSubject) {
-    errors.subject = 'Please select or enter a subject.';
-  } else if (trimmedSubject.length > 50) {
-    errors.subject = 'Subject name must be 50 characters or fewer.';
-  } else if (
-    trimmedSubject.length < 2 ||
-    !HAS_LETTER_REGEX.test(trimmedSubject) ||
-    !ALLOWED_SUBJECT_CHARS_REGEX.test(trimmedSubject)
-  ) {
-    errors.subject = 'Enter a valid subject name (letters required).';
+  const subjectErr = validateSubjectName(draft.subject);
+  if (subjectErr) {
+    errors.subject = subjectErr;
   }
 
   // 3. Minutes studied validation: strictly positive, <= 720m/session, <= 1440m/day total
@@ -195,19 +209,26 @@ export function aggregateBySubject(logs: StudyLog[]): SubjectSummary[] {
 
   for (const log of logs) {
     const key = log.subject.trim().toLowerCase();
+    if (!key) continue;
+    const safeMinutes = Number.isFinite(log.minutes) && log.minutes > 0 ? log.minutes : 0;
+    const safeConfidence =
+      Number.isFinite(log.confidence) && log.confidence >= 1 && log.confidence <= 5
+        ? log.confidence
+        : 3;
+
     const existing = map.get(key);
     if (!existing) {
       map.set(key, {
         subject: log.subject.trim(),
-        totalMinutes: log.minutes,
+        totalMinutes: safeMinutes,
         sessionCount: 1,
-        confidenceSum: log.confidence,
+        confidenceSum: safeConfidence,
         lastStudiedDate: log.date,
       });
     } else {
-      existing.totalMinutes += log.minutes;
+      existing.totalMinutes += safeMinutes;
       existing.sessionCount += 1;
-      existing.confidenceSum += log.confidence;
+      existing.confidenceSum += safeConfidence;
       if (log.date > existing.lastStudiedDate) {
         existing.lastStudiedDate = log.date;
       }
@@ -220,7 +241,10 @@ export function aggregateBySubject(logs: StudyLog[]): SubjectSummary[] {
       totalMinutes: entry.totalMinutes,
       totalHours: Math.round((entry.totalMinutes / 60) * 100) / 100,
       sessionCount: entry.sessionCount,
-      avgConfidence: Math.round((entry.confidenceSum / entry.sessionCount) * 10) / 10,
+      avgConfidence:
+        entry.sessionCount > 0
+          ? Math.round((entry.confidenceSum / entry.sessionCount) * 10) / 10
+          : 0,
       lastStudiedDate: entry.lastStudiedDate,
     }))
     .sort((a, b) => b.totalMinutes - a.totalMinutes);
@@ -234,13 +258,20 @@ export function computeDashboardStats(
   weeklyGoalHours: number,
   todayStr: string = getTodayDateString()
 ): DashboardStats {
-  const safeGoal = weeklyGoalHours > 0 ? weeklyGoalHours : 10;
+  const safeGoal =
+    Number.isFinite(weeklyGoalHours) && weeklyGoalHours > 0 && weeklyGoalHours <= 168
+      ? weeklyGoalHours
+      : 10;
 
   // F5: Weekly window is strictly last 7 calendar days (today and the 6 days before it)
   const weeklyLogs = logs.filter((log) => isWithinLast7Days(log.date, todayStr));
-  const weeklyMinutes = weeklyLogs.reduce((sum, log) => sum + log.minutes, 0);
+  const weeklyMinutes = weeklyLogs.reduce(
+    (sum, log) => sum + (Number.isFinite(log.minutes) && log.minutes > 0 ? log.minutes : 0),
+    0
+  );
   const weeklyHours = weeklyMinutes / 60;
-  const progressPercent = safeGoal > 0 ? Math.round((weeklyHours / safeGoal) * 100) : 0;
+  const rawPercent = safeGoal > 0 ? Math.round((weeklyHours / safeGoal) * 100) : 0;
+  const progressPercent = Number.isFinite(rawPercent) ? Math.max(0, rawPercent) : 0;
 
   const subjectBreakdownAll = aggregateBySubject(logs);
   const subjectBreakdownWeekly = aggregateBySubject(weeklyLogs);
@@ -265,7 +296,7 @@ export function computeDashboardStats(
         subject: item.subject,
         daysSinceLastStudy,
         lastStudiedDate: item.lastStudiedDate,
-        message: `You haven’t studied ${item.subject} for ${daysSinceLastStudy} days. Time to revise it!`,
+        message: `Slipping a bit on ${item.subject} (${daysSinceLastStudy} days) — time to lock in.`,
       };
     })
     .filter((alert) => Number.isFinite(alert.daysSinceLastStudy) && alert.daysSinceLastStudy >= 3)
@@ -281,7 +312,7 @@ export function computeDashboardStats(
     weeklyHours,
     shortfallHours,
     message: met
-      ? `Awesome! You’ve reached your weekly target of ${formatHoursNumber(safeGoal)} hours!`
+      ? `Locked in — you hit your weekly target of ${formatHoursNumber(safeGoal)} hours!`
       : `You’re ${formatHoursNumber(shortfallHours)} hours short of this week’s target.`,
   };
 
